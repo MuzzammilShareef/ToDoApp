@@ -1,0 +1,104 @@
+<nav>
+  <ul>
+    <li>Main</li>
+    <li>About</li>
+    <li>Service</li>
+    <li>Contact</li>
+  </ul>
+  <input type="search" placeholder="Search..." title="Search your todos" />
+</nav>
+<div class="container">
+  <div class="left-panel">
+    <h3>ToDo</h3>
+    <button class="add-new-btn" (click)="showAddListInput = !showAddListInput">Add New List</button>
+    <div *ngIf="showAddListInput" class="form-section">
+      <label for="newListName">New List Name:</label>
+      <input id="newListName"
+             [(ngModel)]="newListName"
+             placeholder="New list name"
+             title="Enter new list name"
+             (keydown.enter)="addList()" />
+      <div class="button-group">
+        <button (click)="addList()">Save</button>
+        <button (click)="showAddListInput = false; newListName = ''">Cancel</button>
+      </div>
+    </div>
+    <ul class="todo-list">
+      <li *ngFor="let todo of todos"
+          (click)="selectList(todo)"
+          [class.selected]="selectedList?.listId === todo.listId">
+        <span>{{ todo.listName }}</span>
+        <div class="button-group">
+          <button class="edit-btn" (click)="startEditList(todo); $event.stopPropagation();">Edit</button>
+          <button class="delete-btn" (click)="confirmDeleteList(todo.listId); $event.stopPropagation();" aria-label="Delete list">Delete</button>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="right-panel">
+    <div *ngIf="selectedList && !isEditingList">
+      <h3>List: {{selectedList.listName}}</h3>
+      <ul class="task-list">
+        <li *ngFor="let task of selectedList.tasks; let i = index">
+          <div class="task-row">
+            <span class="task-name">{{task.taskName}}</span>
+            <span class="task-date">{{task.taskDueDate | date}}</span>
+            <button class="delete-task-btn" (click)="confirmDeleteTask(task.taskId)">Delete</button>
+          </div>
+        </li>
+      </ul>
+      <button class="action-btn" (click)="showAddTaskForm = !showAddTaskForm">Add Task</button>
+      <form *ngIf="showAddTaskForm" (ngSubmit)="addTask()" class="task-form">
+        <div class="form-group">
+          <label for="newTaskName">Task Name:</label>
+          <input id="newTaskName"
+                 [(ngModel)]="newTaskName"
+                 name="newTaskName"
+                 placeholder="Task name"
+                 title="Enter task name"
+                 required />
+        </div>
+        <div class="form-group">
+          <label for="newTaskDueDate">Due Date:</label>
+          <input type="date"
+                 id="newTaskDueDate"
+                 [(ngModel)]="newTaskDueDate"
+                 name="newTaskDueDate"
+                 title="Select due date"
+                 required />
+        </div>
+        <div class="button-group">
+          <button class="action-btn" type="submit">Save Task</button>
+          <button class="action-btn secondary" type="button" (click)="showAddTaskForm = false; newTaskName=''; newTaskDueDate='';">Cancel</button>
+        </div>
+      </form>
+    </div>
+    <div *ngIf="isEditingList && selectedList" class="edit-section">
+      <h3>Edit List</h3>
+      <div class="form-group">
+        <label for="editListName">List Name:</label>
+        <input id="editListName"
+               [(ngModel)]="selectedList.listName"
+               placeholder="Edit list name"
+               title="Edit list name" />
+      </div>
+      <div class="button-group">
+        <button (click)="saveListEdit()">Save</button>
+        <button class="secondary" (click)="cancelEditList()">Cancel</button>
+      </div>
+    </div>
+    <div *ngIf="!selectedList" class="empty-state">
+      <p>Select a list from the left panel to view tasks.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" *ngIf="showConfirm">
+  <div class="modal-content">
+    <p>{{ confirmMessage }}</p>
+    <div class="button-group">
+      <button (click)="onConfirmYes()">Yes</button>
+      <button class="secondary" (click)="onConfirmNo()">No</button>
+    </div>
+  </div>
+</div>
