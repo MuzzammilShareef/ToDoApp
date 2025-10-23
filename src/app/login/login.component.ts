@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-login',
@@ -7,15 +8,27 @@ import { Router } from '@angular/router';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  email: string = '';
+  username: string = '';
   password: string = '';
+  errorMessage: string = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   login(): void {
-    if (this.email && this.password) {
-      localStorage.setItem('user', this.email);
-      this.router.navigate(['/todos']);
+    if (this.username && this.password) {
+      this.authService.login(this.username, this.password).subscribe({
+        next: (response) => {
+          localStorage.setItem('user', this.username);
+          this.router.navigate(['/todos']);
+        },
+        error: (error) => {
+          this.errorMessage = 'Invalid username or password';
+          console.error('Login error:', error);
+        }
+      });
     }
   }
 }
